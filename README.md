@@ -1,25 +1,48 @@
 # Автомобильный салон
 
-Учебный проект по дисциплине «Базы данных». Автор — Докторов Димитрий Денисович, группа И-3-25.
+Лабораторная работа № 8 по дисциплине «Базы данных». Автор — Докторов Димитрий Денисович, группа И-3-25.
 
-Проект предназначен для учёта автомобилей, клиентов, сотрудников, продаж и платежей. В основе — схема из ЛР № 7.
+Проект предназначен для учёта автомобилей, клиентов, менеджеров, договоров и платежей. Схема PostgreSQL из ЛР № 7 содержит шесть таблиц и загружается из `db/init.sql` при первом запуске с пустым томом. Данные хранятся в томе `autosalon_data`.
 
-## Запуск в PowerShell
+Репозиторий — [Doktorov07/avtosalon.bd](https://github.com/Doktorov07/avtosalon.bd).
 
-1. Открыть Docker Desktop и дождаться запуска Docker Engine.
-2. Распаковать проект и перейти в папку с compose.yaml.
-3. Выполнить Copy-Item .env.example .env, затем вписать свой локальный пароль в DB_PASSWORD.
-4. Выполнить docker compose up -d --build и docker compose ps.
-5. Открыть http://localhost:6868 и http://localhost:6868/health.
-6. Открыть http://localhost:6868/models. У новой базы результатом будет пустой список.
+## 1. Запуск PostgreSQL и Node.js в Docker
 
-В pgAdmin: 127.0.0.1, порт 5433, база autosalon, пользователь autosalon, пароль из .env.
-Проверка из терминала: docker compose exec db psql -U autosalon -d autosalon -c "\dt".
+Откройте Docker Desktop. В PowerShell перейдите в каталог проекта, где находится `compose.yaml`. При первом запуске следующая команда создаёт локальный `.env` со случайным паролем. Если файл уже есть, команда его сохранит.
 
-Схема создаётся при первом запуске с пустым томом. Данные между перезапусками сохраняются в autosalon_data.
-При необходимости поменяйте только внешние порты в .env. Внутри Docker приложение подключается к db:5432.
-Для остановки сервисов используйте docker compose down. Файл .env исключён из Git.
+```powershell
+if (-not (Test-Path .env)) {
+  $dbPassword = [Guid]::NewGuid().ToString('N')
+  @(
+    'DB_NAME=autosalon'
+    'DB_USER=autosalon'
+    "DB_PASSWORD=$dbPassword"
+    'DB_LOCAL_PORT=5433'
+    'APP_LOCAL_PORT=6868'
+  ) | Set-Content -Encoding ascii .env
+}
+docker compose up -d --build
+docker compose ps
+```
 
-## GitHub
+Файл `.env` содержит пароль и хранится только локально.
 
-Название репозитория: autosalon-db. После создания репозитория загрузите в него содержимое проекта с этим README.
+## 2. Проверка двух контейнеров и приложения
+
+В выводе `docker compose ps` должны быть два сервиса: `db` (PostgreSQL) и `app` (Node.js).
+
+- [Главная страница](http://localhost:6868/) возвращает название проекта.
+- [Проверка базы](http://localhost:6868/health) вернула HTTP 200 и ответ `{"status":"ok","database":"postgresql","schema":"ready"}`.
+- [Справочник моделей](http://localhost:6868/models) вернул HTTP 200 и пустой массив `[]` для новой базы.
+
+## 3. Проверка таблиц PostgreSQL
+
+Команда выводит таблицы схемы автосалона:
+
+```powershell
+docker compose exec db psql -U autosalon -d autosalon -c "\dt"
+```
+
+Для подключения через pgAdmin используются хост `127.0.0.1`, порт `5433`, база и пользователь `autosalon`, пароль из локального `.env`. Внутри Docker сервер Node.js подключается к `db:5432`.
+
+Команда `docker compose down` останавливает контейнеры с сохранением тома базы.
