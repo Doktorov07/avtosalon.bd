@@ -18,9 +18,13 @@ const app = express();
 app.use(express.json({ limit: '100kb' }));
 app.use('/api', require('./routes/crud.routes').crudRouter(models));
 app.use('/api', require('./routes/queries.routes').queriesRouter(db, models));
+const swaggerUi = require('swagger-ui-express');
+const openapi = require('./docs/openapi')(models);
+app.get('/api-docs/openapi.json', (req, res) => res.json(openapi));
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openapi));
 
 app.get('/', (req, res) => {
-  res.json({ project: 'Автомобильный салон', database: '/health', models: '/models' });
+  res.json({ project: 'Автомобильный салон', database: '/health', models: '/models', docs: '/api-docs/' });
 });
 
 app.get('/health', async (req, res) => {
