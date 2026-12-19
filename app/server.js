@@ -14,6 +14,8 @@ const models = require('./models')(db);
 const { CarModel, Sale } = models;
 
 const app = express();
+app.use(express.json({ limit: '100kb' }));
+app.use('/api', require('./routes/crud.routes').crudRouter(models));
 
 app.get('/', (req, res) => {
   res.json({ project: 'Автомобильный салон', database: '/health', models: '/models' });
@@ -52,6 +54,13 @@ app.get('/sales', async (req, res) => {
     console.error('Sales query failed:', error.message);
     res.status(503).json({ status: 'unavailable' });
   }
+});
+
+app.use((error, req, res, next) => {
+  if (error.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid JSON' });
+  if (error.status === 413) return res.status(413).json({ error: 'Request is too large' });
+  console.error(error.message);
+  res.status(503).json({ error: 'Service unavailable' });
 });
 
 app.listen(Number(process.env.PORT || 8080), '0.0.0.0');

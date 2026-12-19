@@ -4,6 +4,8 @@ COPY package.json ./
 RUN npm install --omit=dev
 COPY server.js ./
 COPY models ./models
+COPY routes ./routes
+COPY controllers ./controllers
 USER node
 EXPOSE 8080
 CMD ["node", "server.js"]
