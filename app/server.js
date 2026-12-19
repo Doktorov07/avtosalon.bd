@@ -7,6 +7,7 @@ const db = new Sequelize(process.env.DB_NAME, process.env.DB_USER, process.env.D
   host: process.env.DB_HOST,
   port: Number(process.env.DB_PORT || 5432),
   dialect: 'postgres',
+  define: { underscored: true },
   logging: false,
 });
 
@@ -16,6 +17,7 @@ const { CarModel, Sale } = models;
 const app = express();
 app.use(express.json({ limit: '100kb' }));
 app.use('/api', require('./routes/crud.routes').crudRouter(models));
+app.use('/api', require('./routes/queries.routes').queriesRouter(db, models));
 
 app.get('/', (req, res) => {
   res.json({ project: 'Автомобильный салон', database: '/health', models: '/models' });
