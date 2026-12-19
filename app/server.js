@@ -1,7 +1,7 @@
 'use strict';
 
 const express = require('express');
-const { Sequelize, DataTypes } = require('sequelize');
+const { Sequelize } = require('sequelize');
 
 const db = new Sequelize(process.env.DB_NAME, process.env.DB_USER, process.env.DB_PASSWORD, {
   host: process.env.DB_HOST,
@@ -10,12 +10,8 @@ const db = new Sequelize(process.env.DB_NAME, process.env.DB_USER, process.env.D
   logging: false,
 });
 
-const CarModel = db.define('CarModel', {
-  model_id: { type: DataTypes.BIGINT, primaryKey: true },
-  brand: DataTypes.STRING(60),
-  model_name: DataTypes.STRING(80),
-  generation: DataTypes.STRING(40),
-}, { tableName: 'car_model', timestamps: false });
+const models = require('./models')(db);
+const { CarModel, Sale } = models;
 
 const app = express();
 
@@ -26,8 +22,8 @@ app.get('/', (req, res) => {
 app.get('/health', async (req, res) => {
   try {
     await db.authenticate();
-    await CarModel.count();
-    res.json({ status: 'ok', database: 'postgresql', schema: 'ready' });
+    await Promise.all(Object.values(models).map(model => model.count()));
+    res.json({ status: 'ok', database: 'postgresql', schema: 'ready', models: Object.keys(models).length });
   } catch (error) {
     console.error('Database check failed:', error.message);
     res.status(503).json({ status: 'unavailable' });
@@ -40,6 +36,20 @@ app.get('/models', async (req, res) => {
     res.json(models);
   } catch (error) {
     console.error('Model query failed:', error.message);
+    res.status(503).json({ status: 'unavailable' });
+  }
+});
+
+app.get('/sales', async (req, res) => {
+  try {
+    const sales = await Sale.findAll({
+      include: ['car', 'customer', 'manager', 'payments'],
+      order: [['sale_id', 'ASC']],
+      limit: 50,
+    });
+    res.json(sales);
+  } catch (error) {
+    console.error('Sales query failed:', error.message);
     res.status(503).json({ status: 'unavailable' });
   }
 });
