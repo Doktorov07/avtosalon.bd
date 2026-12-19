@@ -7,6 +7,7 @@ const db = new Sequelize(process.env.DB_NAME, process.env.DB_USER, process.env.D
   host: process.env.DB_HOST,
   port: Number(process.env.DB_PORT || 5432),
   dialect: 'postgres',
+  define: { underscored: true },
   logging: false,
 });
 
@@ -14,9 +15,16 @@ const models = require('./models')(db);
 const { CarModel, Sale } = models;
 
 const app = express();
+app.use(express.json({ limit: '100kb' }));
+app.use('/api', require('./routes/crud.routes').crudRouter(models));
+app.use('/api', require('./routes/queries.routes').queriesRouter(db, models));
+const swaggerUi = require('swagger-ui-express');
+const openapi = require('./docs/openapi')(models);
+app.get('/api-docs/openapi.json', (req, res) => res.json(openapi));
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openapi));
 
 app.get('/', (req, res) => {
-  res.json({ project: 'Автомобильный салон', database: '/health', models: '/models' });
+  res.json({ project: 'Автомобильный салон', database: '/health', models: '/models', docs: '/api-docs/' });
 });
 
 app.get('/health', async (req, res) => {
@@ -52,6 +60,13 @@ app.get('/sales', async (req, res) => {
     console.error('Sales query failed:', error.message);
     res.status(503).json({ status: 'unavailable' });
   }
+});
+
+app.use((error, req, res, next) => {
+  if (error.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid JSON' });
+  if (error.status === 413) return res.status(413).json({ error: 'Request is too large' });
+  console.error(error.message);
+  res.status(503).json({ error: 'Service unavailable' });
 });
 
 app.listen(Number(process.env.PORT || 8080), '0.0.0.0');

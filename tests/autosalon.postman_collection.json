@@ -1,0 +1,1491 @@
+{
+  "info": {
+    "name": "Автомобильный салон — ЛР № 10–14",
+    "description": "Полный прогон только для отдельной пустой тестовой базы. Тестовые записи удаляются после проверки.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:6870"
+    },
+    {
+      "key": "isolatedTestDatabase",
+      "value": "false"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (pm.variables.get('isolatedTestDatabase') !== 'true') throw new Error('Для прогона нужна отдельная пустая база. Укажите isolatedTestDatabase=true только для неё.');"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "GET /health → 200",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/car-models → 201",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/car-models",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"brand\": \"Учебная марка\",\n  \"model_name\": \"Проверочная модель\",\n  \"generation\": \"I\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"model_id\", String(pm.response.json()[\"model_id\"]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/car-models/{{model_id}} → 200",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/car-models/{{model_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/car-models → 200",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/car-models"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT /api/car-models/{{model_id}} → 200",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/car-models/{{model_id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"generation\": \"II\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/car-models/bad → 400",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/car-models/bad"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /api/car-models → 400",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/car-models"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/cars → 201",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/cars",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vin\": \"LABTEST0000000001\",\n  \"production_year\": 2024,\n  \"color\": \"Синий\",\n  \"asking_price\": \"1200000.00\",\n  \"status\": \"available\",\n  \"model_id\": \"{{model_id}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"car_id\", String(pm.response.json()[\"car_id\"]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/cars/{{car_id}} → 200",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/cars/{{car_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/cars → 200",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/cars"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT /api/cars/{{car_id}} → 200",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/cars/{{car_id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"color\": \"Белый\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/cars/bad → 400",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/cars/bad"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /api/cars → 400",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/cars"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/customers → 201",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/customers",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"full_name\": \"Тестовый покупатель\",\n  \"phone\": \"+70000000000\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"customer_id\", String(pm.response.json()[\"customer_id\"]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/customers/{{customer_id}} → 200",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/customers/{{customer_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/customers → 200",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/customers"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT /api/customers/{{customer_id}} → 200",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/customers/{{customer_id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"full_name\": \"Учебный покупатель\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/customers/bad → 400",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/customers/bad"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /api/customers → 400",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/customers"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/managers → 201",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/managers",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"employee_no\": \"LAB-001\",\n  \"full_name\": \"Тестовый менеджер\",\n  \"active\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"manager_id\", String(pm.response.json()[\"manager_id\"]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/managers/{{manager_id}} → 200",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/managers/{{manager_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/managers → 200",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/managers"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT /api/managers/{{manager_id}} → 200",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/managers/{{manager_id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"active\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/managers/bad → 400",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/managers/bad"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /api/managers → 400",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/managers"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/sales → 201",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/sales",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"contract_no\": \"LAB-001\",\n  \"sale_date\": \"2026-01-15\",\n  \"agreed_price\": \"1200000.00\",\n  \"status\": \"open\",\n  \"car_id\": \"{{car_id}}\",\n  \"customer_id\": \"{{customer_id}}\",\n  \"manager_id\": \"{{manager_id}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"sale_id\", String(pm.response.json()[\"sale_id\"]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/sales/{{sale_id}} → 200",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/sales/{{sale_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/sales → 200",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/sales"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT /api/sales/{{sale_id}} → 200",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/sales/{{sale_id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"contract_no\": \"LAB-002\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/sales/bad → 400",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/sales/bad"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /api/sales → 400",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/sales"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/payments → 201",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/payments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"paid_on\": \"2026-01-15\",\n  \"amount\": \"400000.00\",\n  \"method\": \"transfer\",\n  \"receipt_no\": \"LAB-001\",\n  \"sale_id\": \"{{sale_id}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"payment_id\", String(pm.response.json()[\"payment_id\"]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/payments/{{payment_id}} → 200",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/payments/{{payment_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/payments → 200",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/payments"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT /api/payments/{{payment_id}} → 200",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/payments/{{payment_id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": \"450000.00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/payments/bad → 400",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/payments/bad"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /api/payments → 400",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/payments"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/customers → 400",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/customers",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"full_name\": \"Тест\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /api/car-models/{{model_id}} → 409",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/car-models/{{model_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /sales → 200",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/sales"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/cars/{{car_id}}/model-name → 200",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/cars/{{car_id}}/model-name"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/cars/{{car_id}}/model → 200",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/cars/{{car_id}}/model"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/car-models/{{model_id}}/cars → 200",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/car-models/{{model_id}}/cars"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/customers/{{customer_id}}/sales → 200",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/customers/{{customer_id}}/sales"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/managers/{{manager_id}}/sales → 200",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/managers/{{manager_id}}/sales"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/sales/{{sale_id}}/payments → 200",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/sales/{{sale_id}}/payments"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/sales/{{sale_id}}/balance → 200",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/sales/{{sale_id}}/balance"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/customers/9223372036854775807/sales → 200",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/customers/9223372036854775807/sales"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/cars/9223372036854775807/model → 404",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/cars/9223372036854775807/model"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/cars/0/model → 400",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/cars/0/model"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api-docs/openapi.json → 200",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api-docs/openapi.json"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api-docs/ → 200",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api-docs/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /api/payments/{{payment_id}} → 204",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/payments/{{payment_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/payments/{{payment_id}} → 404",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/payments/{{payment_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /api/payments?confirm=true → 200",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/payments?confirm=true"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /api/sales/{{sale_id}} → 204",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/sales/{{sale_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/sales/{{sale_id}} → 404",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/sales/{{sale_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /api/sales?confirm=true → 200",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/sales?confirm=true"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /api/managers/{{manager_id}} → 204",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/managers/{{manager_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/managers/{{manager_id}} → 404",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/managers/{{manager_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /api/managers?confirm=true → 200",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/managers?confirm=true"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /api/customers/{{customer_id}} → 204",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/customers/{{customer_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/customers/{{customer_id}} → 404",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/customers/{{customer_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /api/customers?confirm=true → 200",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/customers?confirm=true"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /api/cars/{{car_id}} → 204",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/cars/{{car_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/cars/{{car_id}} → 404",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/cars/{{car_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /api/cars?confirm=true → 200",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/cars?confirm=true"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /api/car-models/{{model_id}} → 204",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/car-models/{{model_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/car-models/{{model_id}} → 404",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/car-models/{{model_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /api/car-models?confirm=true → 200",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/car-models?confirm=true"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
